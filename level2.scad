@@ -13,6 +13,16 @@ wall = 0.125 * in;
 boss_diameter = 6;
 boss_hole_diameter = 3.2;
 
+arduino_boss_diameter = 5;
+arduino_boss_height = 0.25 * in;
+arduino_boss_pilot_diameter = 2.5;
+mega_board_x_offset = 0.125 * in;
+mega_board_y_offset = 0.25 * in;
+uno_board_x_offset = 0.125 * in;
+uno_board_y_offset = 0.375 * in;
+uno_board_x_size = 68.6;
+uno_board_y_size = 53.4;
+
 back_wall_inset_start = 1 * in;
 back_wall_inset_end = 3.5 * in;
 back_wall_inset_depth = 0.5 * in;
@@ -47,6 +57,17 @@ module rounded_vent_slot(slot_length, slot_height, through_depth) {
     }
 }
 
+module arduino_mount_boss() {
+    difference() {
+        cylinder(d = arduino_boss_diameter, h = arduino_boss_height + 0.01);
+        translate([0, 0, -0.01])
+            cylinder(
+                d = arduino_boss_pilot_diameter,
+                h = arduino_boss_height + 0.03
+            );
+    }
+}
+
 difference() {
     union() {
         difference() {
@@ -60,9 +81,9 @@ difference() {
                     height
                 ], center = false);
 
-            // Cut a 1-by-3.5-inch opening through the bottom, centered across the width.
-            translate([4.0 * in, (width - 3.5 * in) / 2, -1])
-                cube([in, 3.5 * in, wall + 2], center = false);
+            // Cut a 0.5-by-3.5-inch opening between the unrotated boards.
+            translate([4.4 * in, (width - 3.5 * in) / 2, -1])
+                cube([0.5 * in, 3.5 * in, wall + 2], center = false);
 
             // Clear space for the inset section of the wall at y = width.
             translate([back_wall_inset_start, width - back_wall_inset_depth, wall])
@@ -149,6 +170,36 @@ difference() {
                 translate([boss_x, boss_y, 0])
                     cylinder(d = boss_diameter, h = height);
             }
+        }
+
+        // Mega uses its four outer mounting holes, without rotation.
+        for (hole = [
+            [13.97, 2.54],
+            [15.24, 50.80],
+            [90.17, 50.80],
+            [96.52, 2.54]
+        ]) {
+            translate([
+                mega_board_x_offset + hole[0],
+                mega_board_y_offset + hole[1],
+                wall - 0.01
+            ])
+                arduino_mount_boss();
+        }
+
+        // Uno uses all four mounting holes, without rotation.
+        for (hole = [
+            [14.0, 2.5],
+            [15.2, 50.8],
+            [66.0, 7.6],
+            [66.0, 35.6]
+        ]) {
+            translate([
+                length - uno_board_x_offset - uno_board_x_size + hole[0],
+                width - uno_board_y_offset - uno_board_y_size + hole[1],
+                wall - 0.01
+            ])
+                arduino_mount_boss();
         }
     }
 
