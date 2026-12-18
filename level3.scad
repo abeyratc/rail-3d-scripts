@@ -13,6 +13,24 @@ wall = 0.125 * in;
 boss_diameter = 6;
 boss_hole_diameter = 3.2;
 
+pi_boss_diameter = 6;
+pi_boss_height = 0.25 * in;
+pi_boss_pilot_diameter = 2.1;
+pi_board_y_offset = wall;
+pi_board_y_size = 56;
+pi_mounting_holes = [
+    [3.5, 3.5],
+    [61.5, 3.5],
+    [3.5, 52.5],
+    [61.5, 52.5]
+];
+pi_boss_x_positions = [
+    2.784 * in,
+    0.5 * in,
+    2.784 * in,
+    0.5 * in
+];
+
 vent_rows = 2;
 vent_slots_per_row = 4;
 vent_slot_length = 0.75 * in;
@@ -34,6 +52,14 @@ module rounded_vent_slot(slot_length, slot_height, through_depth) {
     }
 }
 
+module raspberry_pi_mount_boss() {
+    difference() {
+        cylinder(d = pi_boss_diameter, h = pi_boss_height + 0.01);
+        translate([0, 0, -0.01])
+            cylinder(d = pi_boss_pilot_diameter, h = pi_boss_height + 0.03);
+    }
+}
+
 difference() {
     union() {
         difference() {
@@ -52,8 +78,8 @@ difference() {
                 cube([2 * in, 3.5 * in, wall + 2], center = false);
 
             // Cut a 2.5-by-1-inch opening in the y = 0 wall above the bottom.
-            translate([0.75 * in, -1, wall])
-                cube([2.5 * in, wall + 2, 1 * in], center = false);
+            translate([0.55 * in, -1, wall])
+                cube([2.15 * in, wall + 2, 0.5 * in], center = false);
 
             // Cut four rows of rounded ventilation slots in both short sides.
             for (row = [0 : vent_rows - 1]) {
@@ -79,6 +105,17 @@ difference() {
                 translate([boss_x, boss_y, 0])
                     cylinder(d = boss_diameter, h = height);
             }
+        }
+
+        // Use the requested x positions and the Pi's documented y hole coordinates.
+        for (boss_index = [0 : 3]) {
+            hole = pi_mounting_holes[boss_index];
+            translate([
+                pi_boss_x_positions[boss_index],
+                pi_board_y_offset + pi_board_y_size - hole[1],
+                wall - 0.01
+            ])
+                raspberry_pi_mount_boss();
         }
     }
 
