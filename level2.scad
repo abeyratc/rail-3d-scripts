@@ -16,6 +16,13 @@ boss_hole_diameter = 3.2;
 arduino_boss_diameter = 5;
 arduino_boss_height = 0.25 * in;
 arduino_boss_pilot_diameter = 2.5;
+buck_converter_hole_diameter = 2.5;
+buck_converter_holes = [
+    [1.2 * in, 0.875 * in],
+    [3.325 * in, 0.875 * in],
+    [1.2* in, 2.125 * in],
+    [3.325 * in, 2.125 * in]
+];
 mega_board_x_offset = 0.125 * in;
 mega_board_y_offset = 0.25 * in;
 uno_board_x_offset = 0.125 * in;
@@ -33,8 +40,8 @@ top_notch_length = 3 * in;
 top_notch_height = 0.75 * in;
 top_notch_start =
     back_wall_inset_end + (length - back_wall_inset_end - top_notch_length) / 2;
-opposite_top_notch_length = 6 * in;
-opposite_top_notch_start = (length - opposite_top_notch_length) / 2;
+opposite_top_notch_length = 3 * in;
+opposite_top_notch_start = 1 * in;
 
 vent_rows = 4;
 vent_slots_per_row = 4;
@@ -105,7 +112,7 @@ difference() {
                     top_notch_height + 1
                 ], center = false);
 
-            // Cut a centered 6-inch notch in the opposite long wall.
+            // Cut a 3-inch notch starting 1 inch from the y-axis.
             translate([
                 opposite_top_notch_start,
                 -1,
@@ -209,6 +216,32 @@ difference() {
             translate([boss_x, boss_y, -1])
                 cylinder(d = boss_hole_diameter, h = height + 2);
         }
+    }
+
+    // Drill the buck-converter pattern through the y = width wall.
+    for (hole = buck_converter_holes) {
+        hole_y = hole[0] >= back_wall_inset_start
+            && hole[0] <= back_wall_inset_end
+            ? width - back_wall_inset_depth - wall / 2
+            : width - wall / 2;
+        translate([hole[0], hole_y, hole[1]])
+            rotate([90, 0, 0])
+                cylinder(
+                    d = buck_converter_hole_diameter,
+                    h = wall + 2,
+                    center = true
+                );
+    }
+
+    // Drill the matching pattern through y = 0, measured from x = length.
+    for (hole = buck_converter_holes) {
+        translate([length - hole[0], wall / 2, hole[1]])
+            rotate([90, 0, 0])
+                cylinder(
+                    d = buck_converter_hole_diameter,
+                    h = wall + 2,
+                    center = true
+                );
     }
 
     // Cut a square wire opening through the inset's far short return wall.

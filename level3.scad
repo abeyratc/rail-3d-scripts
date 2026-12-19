@@ -10,13 +10,18 @@ height = 1.5 * in;
 // Uniform wall thickness
 wall = 0.125 * in;
 
+y0_wall_inset_start = 2 * in;
+y0_wall_inset_end = 3.7 * in;
+y0_wall_inset_depth = 0.9 * in;
+
 boss_diameter = 6;
 boss_hole_diameter = 3.2;
 
 pi_boss_diameter = 6;
 pi_boss_height = 0.25 * in;
 pi_boss_pilot_diameter = 2.1;
-pi_board_y_offset = wall;
+pi_boss_x_offset = 1.0 * in;
+pi_board_y_offset = wall + 1.0 * in;
 pi_board_y_size = 56;
 pi_mounting_holes = [
     [3.5, 3.5],
@@ -73,13 +78,17 @@ difference() {
                     height
                 ], center = false);
 
-            // Cut a 2-by-3.5-inch opening through the bottom, centered across the width.
-            translate([4.5 * in, (width - 3.5 * in) / 2, -1])
-                cube([2 * in, 3.5 * in, wall + 2], center = false);
+            // Clear space for the inset section of the y = 0 wall.
+            translate([y0_wall_inset_start, -1, wall])
+                cube([
+                    y0_wall_inset_end - y0_wall_inset_start,
+                    y0_wall_inset_depth + wall + 2,
+                    height
+                ], center = false);
 
-            // Cut a 2.5-by-1-inch opening in the y = 0 wall above the bottom.
-            translate([0.55 * in, -1, wall])
-                cube([2.15 * in, wall + 2, 0.5 * in], center = false);
+            // Cut a 2-by-3.5-inch opening through the bottom, centered across the width.
+            translate([5 * in, (width - 3.5 * in) / 2, -1])
+                cube([2 * in, 3.5 * in, wall + 2], center = false);
 
             // Cut four rows of rounded ventilation slots in both short sides.
             for (row = [0 : vent_rows - 1]) {
@@ -99,6 +108,25 @@ difference() {
             }
         }
 
+        // Add the inset panel and end returns.
+        translate([y0_wall_inset_start, y0_wall_inset_depth, wall])
+            cube([
+                y0_wall_inset_end - y0_wall_inset_start,
+                wall,
+                height - wall
+            ], center = false);
+        for (return_x = [
+            y0_wall_inset_start - wall,
+            y0_wall_inset_end
+        ]) {
+            translate([return_x, 0, wall])
+                cube([
+                    wall,
+                    y0_wall_inset_depth + wall,
+                    height - wall
+                ], center = false);
+        }
+
         // Add full-height corner bosses for M3 rods.
         for (boss_x = [wall, length - wall]) {
             for (boss_y = [wall, width - wall]) {
@@ -111,7 +139,7 @@ difference() {
         for (boss_index = [0 : 3]) {
             hole = pi_mounting_holes[boss_index];
             translate([
-                pi_boss_x_positions[boss_index],
+                pi_boss_x_offset + pi_boss_x_positions[boss_index],
                 pi_board_y_offset + pi_board_y_size - hole[1],
                 wall - 0.01
             ])
@@ -126,4 +154,8 @@ difference() {
                 cylinder(d = boss_hole_diameter, h = height + 2);
         }
     }
+
+    // Preserve the existing opening through the inset y = 0 panel.
+    translate([1.875 * in, y0_wall_inset_depth - 1, wall])
+        cube([2.15 * in, wall + 2, 0.5 * in], center = false);
 }
