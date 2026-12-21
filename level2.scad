@@ -35,6 +35,7 @@ back_wall_inset_end = 3.5 * in;
 back_wall_inset_depth = 0.5 * in;
 back_wall_inset_length = back_wall_inset_end - back_wall_inset_start;
 wire_opening_size = 0.25 * in;
+wire_opening_height = 1.75 * in;
 wire_opening_offset = 0.75 * in;
 top_notch_length = 3 * in;
 top_notch_height = 0.75 * in;
@@ -244,11 +245,11 @@ difference() {
                 );
     }
 
-    // Cut a square wire opening through the inset's far short return wall.
+    // Cut a wire opening through the inset's far short return wall.
     translate([
         back_wall_inset_end - 1,
         width - (back_wall_inset_depth + wall + wire_opening_size) / 2,
-        height - wire_opening_offset - wire_opening_size / 2
+        height - wire_opening_offset - wire_opening_height / 2
     ])
-        cube([wall + 2, wire_opening_size, wire_opening_size], center = false);
+        cube([wall + 2, wire_opening_size, wire_opening_height], center = false);
 }
