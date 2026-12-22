@@ -7,8 +7,9 @@ length = 8 * in;
 width = 4 * in;
 height = 2.5 * in;
 
-// Uniform wall thickness
+// Side-wall thickness
 wall = 0.125 * in;
+bottom_thickness = 0.25 * in;
 
 boss_diameter = 6;
 boss_hole_diameter = 3.2;
@@ -46,21 +47,21 @@ difference() {
         difference() {
             cube([length, width, height], center = false);
 
-            // Keep the bottom while hollowing the enclosure with uniform walls.
-            translate([wall, wall, wall])
+            // Keep the thicker bottom while hollowing the enclosure.
+            translate([wall, wall, bottom_thickness])
                 cube([
                     length - 2 * wall,
                     width - 2 * wall,
-                    height
+                    height - bottom_thickness
                 ], center = false);
 
             // Cut a 4.25-by-1.5-inch opening 3.75 inches from the y-axis,
             // on the same long wall as the IEC inlet.
-            translate([3.75 * in, width - wall - 1, wall])
+            translate([3.75 * in, width - wall - 1, bottom_thickness])
                 cube([3.5 * in, wall + 2, 1.5 * in], center = false);
 
             // Cut a 2-inch square opening 1 inch from the y-axis.
-            translate([in, -1, wall])
+            translate([in, -1, bottom_thickness])
                 cube([2 * in, wall + 2, 2 * in], center = false);
 
             // Cut the IEC inlet opening in the opposite long wall.

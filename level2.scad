@@ -7,8 +7,9 @@ length = 8 * in;
 width = 4 * in;
 height = 2.5 * in;
 
-// Uniform wall thickness
+// Side-wall thickness
 wall = 0.125 * in;
+bottom_thickness = 0.25 * in;
 
 boss_diameter = 6;
 boss_hole_diameter = 3.2;
@@ -81,24 +82,28 @@ difference() {
         difference() {
             cube([length, width, height], center = false);
 
-            // Keep the bottom while hollowing the enclosure with uniform walls.
-            translate([wall, wall, wall])
+            // Keep the thicker bottom while hollowing the enclosure.
+            translate([wall, wall, bottom_thickness])
                 cube([
                     length - 2 * wall,
                     width - 2 * wall,
-                    height
+                    height - bottom_thickness
                 ], center = false);
 
             // Cut a 0.5-by-3.5-inch opening between the unrotated boards.
             translate([4.4 * in, (width - 3.5 * in) / 2, -1])
-                cube([0.5 * in, 3.5 * in, wall + 2], center = false);
+                cube([0.5 * in, 3.5 * in, bottom_thickness + 2], center = false);
 
             // Clear space for the inset section of the wall at y = width.
-            translate([back_wall_inset_start, width - back_wall_inset_depth, wall])
+            translate([
+                back_wall_inset_start,
+                width - back_wall_inset_depth,
+                bottom_thickness
+            ])
                 cube([
                     back_wall_inset_length,
                     back_wall_inset_depth + 1,
-                    height
+                    height - bottom_thickness
                 ], center = false);
 
             // Center the notch between the inset and end, clear of the corner boss.
@@ -147,12 +152,12 @@ difference() {
         translate([
             back_wall_inset_start,
             width - back_wall_inset_depth - wall,
-            wall
+            bottom_thickness
         ])
             cube([
                 back_wall_inset_length,
                 wall,
-                height - wall
+                height - bottom_thickness
             ], center = false);
 
         // Connect the recessed panel back to the original wall at both ends.
@@ -163,12 +168,12 @@ difference() {
             translate([
                 return_x,
                 width - back_wall_inset_depth - wall,
-                wall
+                bottom_thickness
             ])
                 cube([
                     wall,
                     back_wall_inset_depth + wall,
-                    height - wall
+                    height - bottom_thickness
                 ], center = false);
         }
 
@@ -190,7 +195,7 @@ difference() {
             translate([
                 mega_board_x_offset + hole[0],
                 mega_board_y_offset + hole[1],
-                wall - 0.01
+                bottom_thickness - 0.01
             ])
                 arduino_mount_boss();
         }
@@ -205,7 +210,7 @@ difference() {
             translate([
                 length - uno_board_x_offset - uno_board_x_size + hole[0],
                 width - uno_board_y_offset - uno_board_y_size + hole[1],
-                wall - 0.01
+                bottom_thickness - 0.01
             ])
                 arduino_mount_boss();
         }

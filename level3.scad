@@ -9,6 +9,7 @@ height = 1.5 * in;
 
 // Uniform wall thickness
 wall = 0.125 * in;
+bottom_thickness = 0.25 * in;
 
 y0_wall_inset_start = 2 * in;
 y0_wall_inset_end = 3.7 * in;
@@ -70,25 +71,25 @@ difference() {
         difference() {
             cube([length, width, height], center = false);
 
-            // Keep the bottom while hollowing the enclosure with uniform walls.
-            translate([wall, wall, wall])
+            // Keep the thicker bottom while hollowing the enclosure.
+            translate([wall, wall, bottom_thickness])
                 cube([
                     length - 2 * wall,
                     width - 2 * wall,
-                    height
+                    height - bottom_thickness
                 ], center = false);
 
             // Clear space for the inset section of the y = 0 wall.
-            translate([y0_wall_inset_start, -1, wall])
+            translate([y0_wall_inset_start, -1, bottom_thickness])
                 cube([
                     y0_wall_inset_end - y0_wall_inset_start,
                     y0_wall_inset_depth + wall + 2,
-                    height
+                    height - bottom_thickness
                 ], center = false);
 
             // Cut a 2-by-3.5-inch opening through the bottom, centered across the width.
             translate([5 * in, (width - 3.5 * in) / 2, -1])
-                cube([2 * in, 3.5 * in, wall + 2], center = false);
+                cube([2 * in, 3.5 * in, bottom_thickness + 2], center = false);
 
             // Cut four rows of rounded ventilation slots in both short sides.
             for (row = [0 : vent_rows - 1]) {
@@ -109,21 +110,21 @@ difference() {
         }
 
         // Add the inset panel and end returns.
-        translate([y0_wall_inset_start, y0_wall_inset_depth, wall])
+        translate([y0_wall_inset_start, y0_wall_inset_depth, bottom_thickness])
             cube([
                 y0_wall_inset_end - y0_wall_inset_start,
                 wall,
-                height - wall
+                height - bottom_thickness
             ], center = false);
         for (return_x = [
             y0_wall_inset_start - wall,
             y0_wall_inset_end
         ]) {
-            translate([return_x, 0, wall])
+            translate([return_x, 0, bottom_thickness])
                 cube([
                     wall,
                     y0_wall_inset_depth + wall,
-                    height - wall
+                    height - bottom_thickness
                 ], center = false);
         }
 
@@ -141,7 +142,7 @@ difference() {
             translate([
                 pi_boss_x_offset + pi_boss_x_positions[boss_index],
                 pi_board_y_offset + pi_board_y_size - hole[1],
-                wall - 0.01
+                bottom_thickness - 0.01
             ])
                 raspberry_pi_mount_boss();
         }
@@ -156,6 +157,6 @@ difference() {
     }
 
     // Preserve the existing opening through the inset y = 0 panel.
-    translate([1.875 * in, y0_wall_inset_depth - 1, wall])
+    translate([1.875 * in, y0_wall_inset_depth - 1, bottom_thickness])
         cube([2.15 * in, wall + 2, 0.5 * in], center = false);
 }
