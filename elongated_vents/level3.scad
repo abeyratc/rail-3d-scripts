@@ -10,6 +10,7 @@ height = 1.5 * in;
 // Uniform wall thickness
 wall = 0.125 * in;
 bottom_thickness = 0.25 * in;
+outer_corner_radius = 3;
 
 y0_wall_inset_start = 2 * in;
 y0_wall_inset_end = 3.7 * in;
@@ -48,6 +49,17 @@ vent_slot_gap =
     (width - 2 * vent_edge_margin - vent_slots_per_row * vent_slot_length)
     / (vent_slots_per_row - 1);
 
+module rounded_outer_box() {
+    hull() {
+        for (x = [outer_corner_radius, length - outer_corner_radius]) {
+            for (y = [outer_corner_radius, width - outer_corner_radius]) {
+                translate([x, y, 0])
+                    cylinder(r = outer_corner_radius, h = height);
+            }
+        }
+    }
+}
+
 module rounded_vent_slot(slot_length, slot_height, through_depth) {
     hull() {
         rotate([0, 90, 0])
@@ -69,7 +81,7 @@ module raspberry_pi_mount_boss() {
 difference() {
     union() {
         difference() {
-            cube([length, width, height], center = false);
+            rounded_outer_box();
 
             // Keep the thicker bottom while hollowing the enclosure.
             translate([wall, wall, bottom_thickness])
