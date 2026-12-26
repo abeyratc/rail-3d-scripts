@@ -60,7 +60,7 @@ difference() {
 
             // Cut a 4.25-by-1.5-inch opening 3.75 inches from the y-axis,
             // on the same long wall as the IEC inlet.
-            translate([3.75 * in, width - wall - 1, bottom_thickness])
+            translate([3.9375 * in, width - wall - 1, bottom_thickness])
                 cube([3.5 * in, wall + 2, 1.5 * in], center = false);
 
             // Cut a 2-inch square opening 1 inch from the y-axis.
@@ -120,6 +120,21 @@ difference() {
         for (boss_y = [boss_inset, width - boss_inset]) {
             translate([boss_x, boss_y, -1])
                 cylinder(d = boss_hole_diameter, h = height + 2);
+        }
+    }
+
+    // Cut M3 clearance holes through the bottom for AC-DC power supply.
+    translate([(7 + 9 / 16) * in, (3 + 11 / 16) * in, -1])
+        cylinder(d = 3.2, h = bottom_thickness + 2);
+
+    translate([(3 + 7 / 16) * in, 1 * in, -1])
+        cylinder(d = 3.2, h = bottom_thickness + 2);
+
+    // Cut M3 clearance holes for the AC-AC transformer.
+    for (hole_x = [1 + 1 / 16, 2 + 15 / 16]) {
+        for (hole_y = [5 / 16, 1 + 9 / 16]) {
+            translate([hole_x * in, hole_y * in, -1])
+                cylinder(d = 3.2, h = bottom_thickness + 2);
         }
     }
 }
