@@ -16,8 +16,9 @@ y0_wall_inset_start = 2 * in;
 y0_wall_inset_end = 3.7 * in;
 y0_wall_inset_depth = 0.9 * in;
 
-boss_diameter = 6;
-boss_hole_diameter = 3.2;
+boss_diameter = 9;
+boss_hole_diameter = 3 / 16 * in;
+boss_inset = max(wall, outer_corner_radius, boss_diameter / 2);
 
 pi_boss_diameter = 6;
 pi_boss_height = 0.25 * in;
@@ -136,9 +137,9 @@ difference() {
                 ], center = false);
         }
 
-        // Add full-height corner bosses for M3 rods.
-        for (boss_x = [wall, length - wall]) {
-            for (boss_y = [wall, width - wall]) {
+        // Add full-height corner bosses for rods.
+        for (boss_x = [boss_inset, length - boss_inset]) {
+            for (boss_y = [boss_inset, width - boss_inset]) {
                 translate([boss_x, boss_y, 0])
                     cylinder(d = boss_diameter, h = height);
             }
@@ -156,9 +157,9 @@ difference() {
         }
     }
 
-    // Bore continuous clearance holes for rods through the base and bosses.
-    for (boss_x = [wall, length - wall]) {
-        for (boss_y = [wall, width - wall]) {
+    // Bore continuous holes for rods through the base and bosses.
+    for (boss_x = [boss_inset, length - boss_inset]) {
+        for (boss_y = [boss_inset, width - boss_inset]) {
             translate([boss_x, boss_y, -1])
                 cylinder(d = boss_hole_diameter, h = height + 2);
         }
