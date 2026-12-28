@@ -3,9 +3,10 @@ $fn = 64;
 in = 25.4;
 
 // Overall outside dimensions
-length = 8 * in;
+length = 9 * in;
 width = 4 * in;
 height = 3.25 * in;
+extension_after_mega = length - 8 * in;
 
 // Side-wall thickness
 wall = 0.125 * in;
@@ -42,7 +43,8 @@ wire_opening_offset = 0.75 * in;
 wire_opening_bottom_extension = 0.5 * in;
 top_notch_length = 3 * in;
 top_notch_height = 0.75 * in;
-top_notch_start = (back_wall_inset_start - top_notch_length) / 2;
+top_notch_start =
+    (back_wall_inset_start - extension_after_mega - top_notch_length) / 2;
 opposite_top_notch_length = 3 * in;
 opposite_top_notch_start = 1 * in;
 
@@ -95,7 +97,7 @@ difference() {
 
             // Center the bottom opening between the wall and inset.
             translate([
-                4.4 * in,
+                4.4 * in + extension_after_mega,
                 (width - back_wall_inset_depth - bottom_opening_length) / 2,
                 -1
             ])
@@ -113,7 +115,7 @@ difference() {
                     height - bottom_thickness
                 ], center = false);
 
-            // Center the notch between the inset and end, clear of the corner boss.
+            // Keep the notch in its original position beside the Mega.
             translate([
                 top_notch_start,
                 width - wall - 1,

@@ -3,9 +3,10 @@ $fn = 64;
 in = 25.4;
 
 // Overall outside dimensions
-length = 8 * in;
+length = 9 * in;
 width = 4 * in;
 height = 1.5 * in;
+extension_after_pi = length - 8 * in;
 
 // Uniform wall thickness
 wall = 0.125 * in;
@@ -23,7 +24,7 @@ boss_inset = max(wall, outer_corner_radius, boss_diameter / 2);
 pi_boss_diameter = 6;
 pi_boss_height = 0.25 * in;
 pi_boss_pilot_diameter = 2.1;
-pi_boss_x_offset = 1.0 * in;
+pi_boss_x_offset = 0.75 * in;
 pi_board_y_offset = wall + 1.0 * in;
 pi_board_y_size = 56;
 pi_mounting_holes = [
@@ -91,7 +92,7 @@ difference() {
                 ], center = false);
 
             // Cut a 2-by-3.5-inch opening through the bottom, centered across the width.
-            translate([5 * in, (width - 3.5 * in) / 2, -1])
+            translate([5 * in + extension_after_pi, (width - 3.5 * in) / 2, -1])
                 cube([2 * in, 3.5 * in, bottom_thickness + 2], center = false);
 
             // Cut tapered ventilation holes in both short sides.
@@ -165,7 +166,7 @@ difference() {
         }
     }
 
-    // Preserve the existing opening through the inset y = 0 panel.
+    // Cut the opening through the inset y = 0 panel.
     translate([1.875 * in, y0_wall_inset_depth - 1, bottom_thickness])
-        cube([2.15 * in, wall + 2, 0.5 * in], center = false);
+        cube([2.15 * in, wall + 2, 0.75 * in], center = false);
 }
