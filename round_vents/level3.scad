@@ -6,7 +6,6 @@ in = 25.4;
 length = 9 * in;
 width = 4 * in;
 height = 1.5 * in;
-extension_after_pi = length - 8 * in;
 
 // Uniform wall thickness
 wall = 0.125 * in;
@@ -91,10 +90,6 @@ difference() {
                     height - bottom_thickness
                 ], center = false);
 
-            // Cut a 2-by-3.5-inch opening through the bottom, centered across the width.
-            translate([5 * in + extension_after_pi, (width - 3.5 * in) / 2, -1])
-                cube([2 * in, 3.5 * in, bottom_thickness + 2], center = false);
-
             // Cut tapered ventilation holes in both short sides.
             for (row = [0 : vent_rows - 1]) {
                 vent_z = vent_first_row_z + row * vent_row_spacing;
@@ -157,6 +152,10 @@ difference() {
                 raspberry_pi_mount_boss();
         }
     }
+
+    // Keep a 0.125-inch gap between the opening and the inside of the far end wall.
+    translate([length - wall - 0.5 * in - 0.5 * in, (width - 3.5 * in) / 2, -0.01])
+        cube([0.5 * in, 3.5 * in, bottom_thickness + 0.02], center = false);
 
     // Bore continuous holes for rods through the base and bosses.
     for (boss_x = [boss_inset, length - boss_inset]) {

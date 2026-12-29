@@ -37,7 +37,6 @@ back_wall_inset_end = length - 1 * in;
 back_wall_inset_depth = 0.5 * in;
 back_wall_inset_length = back_wall_inset_end - back_wall_inset_start;
 bottom_opening_length = 2.5 * in;
-wire_opening_size = 0.25 * in;
 wire_opening_height = 1.75 * in;
 wire_opening_offset = 0.75 * in;
 wire_opening_bottom_extension = 0.5 * in;
@@ -251,16 +250,18 @@ difference() {
                 );
     }
 
-    // Cut a wire opening through the inset's far short return wall.
-    translate([
-        back_wall_inset_end - 1,
-        width - (back_wall_inset_depth + wall + wire_opening_size) / 2,
-        height - wire_opening_offset - wire_opening_height / 2
-            - wire_opening_bottom_extension
-    ])
-        cube([
-            wall + 2,
-            wire_opening_size,
-            wire_opening_height + wire_opening_bottom_extension
-        ], center = false);
+    // Cut return-wall openings from the inset panel to the outside wall.
+    for (return_x = [back_wall_inset_start - wall, back_wall_inset_end]) {
+        translate([
+            return_x - 1,
+            width - back_wall_inset_depth,
+            height - wire_opening_offset - wire_opening_height / 2
+                - wire_opening_bottom_extension
+        ])
+            cube([
+                wall + 2,
+                back_wall_inset_depth - wall,
+                wire_opening_height + wire_opening_bottom_extension
+            ], center = false);
+    }
 }
